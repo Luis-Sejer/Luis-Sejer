@@ -87,6 +87,8 @@
 ![Swift](https://img.shields.io/badge/-Swift-F05138?style=flat-square&logo=swift&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/-SwiftUI-0071E3?style=flat-square&logo=swift&logoColor=white)
 ![macOS](https://img.shields.io/badge/-macOS-000000?style=flat-square&logo=apple&logoColor=white)
+![C#](https://img.shields.io/badge/-C%23-512BD4?style=flat-square&logo=sharp&logoColor=white)
+![Unity](https://img.shields.io/badge/-Unity-000000?style=flat-square&logo=unity&logoColor=white)
 ![GSAP](https://img.shields.io/badge/-GSAP-0AE448?style=flat-square&logo=greensock&logoColor=black)
 ![GitHub Actions](https://img.shields.io/badge/-GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 ![GitHub Pages](https://img.shields.io/badge/-GitHub%20Pages-222222?style=flat-square&logo=githubpages&logoColor=white)
@@ -96,8 +98,10 @@
 ![LangChain](https://img.shields.io/badge/-LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
 ![ElevenLabs](https://img.shields.io/badge/-ElevenLabs-000000?style=flat-square&logo=elevenlabs&logoColor=white)
 
-<sup><sup>shields.io didn't have real AWS or Azure logos, so that's a Saturn icon and a Star Trek badge up there standing in for two multi-billion dollar cloud providers. my ocd would not let me leave a badge logo-less, so a rogue planet and a Starfleet insignia it is.</sup></sup>
+<sup><sup>shields.io didn't have real AWS or Azure logos, so that's a Saturn icon and a Star Trek badge up there standing in for two multi-billion dollar cloud providers. my ocd would not let me leave a badge logo-less, so a rogue planet and a Starfleet insignia it is. C# got the same treatment, and is now wearing the logo of an image-resizing library because it has "sharp" in the name.</sup></sup>
 
 <br/>
+
+![Contribution calendar](/isocalendar.svg)
 
 ![Metrics](/github-metrics.svg)

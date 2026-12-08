@@ -29,9 +29,19 @@ jobs:
           template: classic
           base: header, activity, metadata
           config_timezone: Europe/Copenhagen
-          plugin_isocalendar: yes
-          plugin_isocalendar_duration: full-year
           plugin_lines: yes
           plugin_lines_history_limit: 1
           plugin_lines_repositories_limit: 4
           plugin_lines_sections: base
+
+      # Log-scaled 3D contribution calendar (replaces plugin_isocalendar, whose linear
+      # scale flattens everything next to a 485-commit day). See .github/scripts/isocalendar.mjs
+      - uses: actions/checkout@v4
+      - run: node .github/scripts/isocalendar.mjs isocalendar.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.METRICS_TOKEN }}
+      - run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add isocalendar.svg
+          git diff --cached --quiet || (git commit -m "Update isocalendar.svg - [Skip GitHub Action]" && git push)
