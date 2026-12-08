@@ -1,6 +1,6 @@
-// Isometric contribution calendar with log-scaled heights, so a 485-commit day
-// doesn't flatten everything else. No dependencies: Node 20+ fetch.
-// Usage: GITHUB_TOKEN=... node isocalendar.mjs out.svg
+// Contribution heatmap with a log-scaled colour spectrum, so a 485-commit day
+// doesn't wash out the 14s and 89s like GitHub's quartile greens do.
+// No dependencies: Node 20+ fetch. Usage: GITHUB_TOKEN=... node isocalendar.mjs out.svg
 import { writeFileSync } from "node:fs"
 
 const token = process.env.GITHUB_TOKEN
@@ -26,52 +26,55 @@ for (let i = counts.length - 1; i >= 0; i--) {
   if (counts[i]) current++
   else if (i !== counts.length - 1) break
 }
-const average = total / days.length
 
-// Geometry: week axis U runs right, day axis V runs toward the viewer.
-const U = [10, 3.4], V = [-6.5, 5.5], H = 34, X0 = 60, Y0 = 110
-const level = (c) => (c ? Math.log1p(c) / Math.log1p(max) : 0)
-const greens = ["#0e4429", "#006d32", "#26a641", "#39d353"]
-const color = (c) => (c ? greens[Math.min(3, Math.floor(level(c) * 4))] : "#8b949e")
-const shade = (hex, f) => "#" + hex.slice(1).match(/../g).map((h) => Math.round(parseInt(h, 16) * f).toString(16).padStart(2, "0")).join("")
-const pt = ([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`
+// Soft light blue -> green -> yellow -> orange -> hot red, interpolated in log space.
+const stops = ["#8ecae6", "#90be6d", "#f9c74f", "#f8961e", "#f94144"].map((h) => h.slice(1).match(/../g).map((x) => parseInt(x, 16)))
+const t = (c) => Math.log(c) / Math.log(max) // 1 -> 0, max -> 1
+const color = (x) => {
+  const p = Math.min(Math.max(x, 0), 1) * (stops.length - 1), i = Math.min(Math.floor(p), stops.length - 2), f = p - i
+  return "#" + stops[i].map((a, k) => Math.round(a + (stops[i + 1][k] - a) * f).toString(16).padStart(2, "0")).join("")
+}
 
-let tiles = "", labels = ""
+const S = 11, G = 3, X0 = 32, Y0 = 78 // cell, gap, grid origin
+const step = S + G
+const width = X0 + weeks.length * step + 8
+let cells = "", months = ""
 weeks.forEach((week, w) => {
   const first = new Date(week.contributionDays[0].date)
-  if (first.getUTCDate() <= 7 && w > 0)
-    labels += `<text x="${(X0 + w * U[0] + 7 * V[0]).toFixed(1)}" y="${(Y0 + w * U[1] + 7 * V[1] + 16).toFixed(1)}">${first.toLocaleString("en", { month: "short", timeZone: "UTC" })}</text>`
-  for (const day of week.contributionDays) {
-    const d = new Date(day.date).getUTCDay(), c = day.contributionCount
-    const h = c ? 2 + level(c) * H : 0
-    const bx = X0 + w * U[0] + d * V[0], by = Y0 + w * U[1] + d * V[1]
-    const top = [[bx, by - h], [bx + U[0], by + U[1] - h], [bx + U[0] + V[0], by + U[1] + V[1] - h], [bx + V[0], by + V[1] - h]]
-    const fill = color(c), op = c ? "" : ` fill-opacity=".22"`
-    tiles += `<g${op}><title>${c} on ${day.date}</title>`
-    if (h) {
-      const drop = ([x, y]) => [x, y + h]
-      tiles += `<path fill="${shade(fill, 0.55)}" d="M${pt(top[3])} L${pt(top[2])} L${pt(drop(top[2]))} L${pt(drop(top[3]))}Z"/>`
-      tiles += `<path fill="${shade(fill, 0.75)}" d="M${pt(top[1])} L${pt(top[2])} L${pt(drop(top[2]))} L${pt(drop(top[1]))}Z"/>`
-    }
-    tiles += `<path fill="${fill}" d="M${top.map(pt).join(" L")}Z"/></g>`
+  if (first.getUTCDate() <= 7 && w < weeks.length - 2)
+    months += `<text x="${X0 + w * step}" y="${Y0 - 8}">${first.toLocaleString("en", { month: "short", timeZone: "UTC" })}</text>`
+  for (const { date, contributionCount: c } of week.contributionDays) {
+    const d = new Date(date).getUTCDay()
+    const fill = c ? `fill="${color(t(c))}"` : `class="e"`
+    cells += `<rect x="${X0 + w * step}" y="${Y0 + d * step}" width="${S}" height="${S}" rx="2.5" ${fill}><title>${c} on ${date}</title></rect>`
   }
 })
+const dayLabels = [[1, "Mon"], [3, "Wed"], [5, "Fri"]].map(([d, l]) => `<text x="0" y="${Y0 + d * step + 9}">${l}</text>`).join("")
+
+// Legend: the spectrum with ticks at round numbers on the same log scale.
+const LY = Y0 + 7 * step + 18, LW = Math.min(300, width - X0 - 8)
+const grad = stops.map((_, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${color(i / (stops.length - 1))}"/>`).join("")
+const ticks = [1, 10, 100, 1000].filter((v) => v < max * 0.8).concat(max)
+  .map((v) => { const x = X0 + t(v) * LW; return `<line x1="${x}" x2="${x}" y1="${LY + 10}" y2="${LY + 13}" class="k"/><text x="${x}" y="${LY + 25}" text-anchor="middle">${v.toLocaleString("en")}</text>` }).join("")
+const legend = `<rect x="${X0}" y="${LY}" width="${LW}" height="10" rx="2.5" fill="url(#g)"/>${ticks}
+<text x="${X0 + LW + 10}" y="${LY + 9}">contributions a day, log scale</text>`
 
 const fmt = (n) => n.toLocaleString("en")
 const stats = [
   [fmt(total), "contributions this year"],
   [fmt(max), "busiest day"],
-  [`~${average.toFixed(1)}`, "per day"],
+  [`~${(total / days.length).toFixed(1)}`, "per day"],
   [`${best} days`, "best streak"],
   [`${current} ${current === 1 ? "day" : "days"}`, "current streak"],
 ]
-const width = X0 + weeks.length * U[0] + 20, height = Y0 + 7 * V[1] + weeks.length * U[1] + 50
-const statY = 30
-const statsSvg = stats.map(([v, l], i) => `<text x="${20 + i * ((width - 40) / stats.length)}" y="${statY}"><tspan class="v">${v}</tspan><tspan x="${20 + i * ((width - 40) / stats.length)}" dy="16">${l}</tspan></text>`).join("")
+const col = (width - X0) / stats.length
+const statsSvg = stats.map(([v, l], i) => `<text x="${X0 + i * col}" y="18"><tspan class="v">${v}</tspan><tspan x="${X0 + i * col}" dy="16">${l}</tspan></text>`).join("")
+const height = LY + 32
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-<style>text{font:11px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#8b949e}.v{font-size:15px;font-weight:600;fill:#39d353}</style>
-<g>${labels}</g><g>${tiles}</g>${statsSvg}
+<defs><linearGradient id="g">${grad}</linearGradient></defs>
+<style>text{font:10px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#8b949e}.v{font-size:15px;font-weight:600;fill:#f8961e}.e{fill:#8b949e;fill-opacity:.15}.k{stroke:#8b949e}</style>
+${statsSvg}${months}${dayLabels}<g>${cells}</g>${legend}
 </svg>
 `
 writeFileSync(out, svg)

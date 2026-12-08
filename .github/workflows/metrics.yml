@@ -34,7 +34,7 @@ jobs:
           plugin_lines_repositories_limit: 4
           plugin_lines_sections: base
 
-      # Log-scaled 3D contribution calendar (replaces plugin_isocalendar, whose linear
+      # Log-scaled contribution heatmap (replaces plugin_isocalendar, whose linear
       # scale flattens everything next to a 485-commit day). See .github/scripts/isocalendar.mjs
       - uses: actions/checkout@v4
       - run: node .github/scripts/isocalendar.mjs isocalendar.svg
