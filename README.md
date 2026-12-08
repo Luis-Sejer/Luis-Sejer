@@ -90,7 +90,7 @@
 ![LangChain](https://img.shields.io/badge/-LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
 ![ElevenLabs](https://img.shields.io/badge/-ElevenLabs-000000?style=flat-square&logo=elevenlabs&logoColor=white)
 
-<sup><sup>shields.io didn't have real AWS or Azure logos, so that's a Saturn icon and a Star Trek badge up there standing in for two multi-billion dollar cloud providers. my ocd would not let me leave a badge logo-less, so a rogue planet and a Starfleet insignia it is. C# got the same treatment, and is now wearing the logo of an image-resizing library because it has "sharp" in the name.</sup></sup>
+<sup><sup>shields.io didn't have real AWS, Azure, C# logos</sup></sup>
 
 <br/>
 
